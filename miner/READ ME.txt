@@ -1,0 +1,54 @@
+﻿ISKBETS COIN (ISKB) MINER
+
+Requirements: Windows 10 or 11, 3 GB of free space and a MetaMask wallet
+(https://metamask.io/download).
+
+
+START MINING
+1. Extract the zip file.
+2. Double-click start.bat. The first time, it downloads Node.js and core-geth.
+3. Type yes and paste your 0x address from MetaMask.
+   Never enter your secret recovery phrase, here or anywhere else.
+4. If Windows asks about network access for geth.exe, choose Allow.
+5. Keep the window open. Close it with Ctrl+C.
+
+
+ADD ISKBETS COIN TO METAMASK
+Use the button on https://iskbets.lovable.app
+or add a custom network:
+   Name:       ISKBets Coin
+   RPC URL:    https://iskbets.lovable.app/api/public/rpc
+   Chain ID:   4752387
+   Symbol:     ISKB
+
+
+SUPPLY
+   Max supply:  100,000,000 ISKB
+   Project:      50,000,000  0x1A58b66b0cBF19D76Cd0Ee2d4FaB41EF760f106D
+   Founder:      20,000,000  0xfD6E72079750cdC0DF60C24b5b6Df885B364AB9F (unlocked)
+   Mining:       30,000,000  about 1.93 ISKB per block, reduced by 16% every
+                             2.4 million blocks. Includes a 1,000,000 reserve
+                             for uncle blocks.
+
+
+NETWORK AND SETTINGS
+- ISKBets Coin is peer-to-peer: miners connect directly and can see each
+  other's IP address. The miner asks your router to open one port.
+- "Waiting" means this computer is catching up with the network, or nobody else is
+  online yet. Mining starts automatically.
+- A few miners at a time also report the chain to the website and pass on
+  payments that people send with MetaMask. The website picks them and compares
+  their reports, so it keeps working when some computers are turned off.
+  min-dator.json holds a key that only identifies this computer to the website.
+  It can't move any coins.
+- A computer only mines on top of the latest block the website has confirmed, so
+  an old or empty copy of the chain never starts a branch of its own.
+- The website keeps a copy of the whole chain. A computer that has been turned off,
+  or a brand new one, fetches the blocks it is missing from there when nobody else
+  is online. The computer checks every block itself.
+- Antivirus programs often flag mining software. The source code is in this folder.
+- To use more processor cores, change "processorkarnor" in min-dator.json.
+
+UPDATING FROM AN OLDER VERSION
+Close the miner, extract the new zip into the same folder and choose to replace
+the files. Keep the folder "data" and the file min-dator.json.

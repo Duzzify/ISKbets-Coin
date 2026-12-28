@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISKBets Coin</title>
+<style>
+  :root { --bg:#f3efe6; --ink:#26221c; --dim:#6f6658; --line:#d8cfbe; --red:#8c2f2b; --card:#fbf9f4; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1b1815; --ink:#efe8db; --dim:#a89d8b; --line:#3a342c; --red:#e0837c; --card:#24201b; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 Georgia, "Times New Roman", serif; }
+  main { max-width:720px; margin:0 auto; padding:40px 20px 64px; }
+  h1 { font-size:34px; margin:0; font-weight:600; }
+  .sub { color:var(--dim); margin:4px 0 28px; }
+  .big { font-size:56px; line-height:1.1; font-variant-numeric:tabular-nums; }
+  dl { display:flex; flex-wrap:wrap; gap:1px; background:var(--line); border:1px solid var(--line); margin:28px 0; }
+  dl div { flex:1 1 190px; background:var(--card); padding:14px 16px; }
+  dt { color:var(--dim); font-size:14px; } dd { margin:2px 0 0; font-size:21px; font-variant-numeric:tabular-nums; }
+  button { font:inherit; padding:12px 20px; border:0; border-radius:4px; background:var(--red); color:var(--bg); cursor:pointer; }
+  button:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+  h2 { font-size:20px; margin:36px 0 8px; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th,td { text-align:left; padding:8px 8px 8px 0; border-bottom:1px solid var(--line); } th { color:var(--dim); font-weight:400; font-size:14px; }
+  #msg { margin:12px 0 0; color:var(--dim); min-height:24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ISKBets Coin</h1>
+  <p class="sub">Our own coin, run by our own computers.</p>
+  <div class="big" id="block">–</div>
+  <div id="state" role="status">Starting…</div>
+  <div class="sub" id="lage"></div>
+  <dl>
+    <div><dt>Your balance</dt><dd id="saldo">–</dd></div>
+    <div><dt>Project wallet</dt><dd id="projekt">–</dd></div>
+    <div><dt>Other computers connected</dt><dd id="andra">–</dd></div>
+    <div><dt>Reward per block</dt><dd id="beloning">–</dd></div>
+    <div id="skapadeRuta" hidden><dt>Total supply, of max 100 million</dt><dd id="skapade">–</dd></div>
+    <div><dt>Difficulty</dt><dd id="svarighet">–</dd></div>
+  </dl>
+  <button id="add" type="button">Add ISKBets Coin to MetaMask</button>
+  <p id="msg" role="status"></p>
+  <h2>Latest blocks</h2>
+  <table><thead><tr><th>Block</th><th>Time</th><th>Mined by</th><th>Payments</th></tr></thead><tbody id="rows"></tbody></table>
+</main>
+<script>
+  const $ = id => document.getElementById(id), sv = (n, d = 2) => n.toLocaleString('en-US', { maximumFractionDigits: d });
+  let net;
+  async function load() {
+    let s; try { s = await (await fetch('/status')).json(); } catch { s = { ok: false }; }
+    if (!s.ok) { $('state').textContent = 'The network is not responding yet. Is the start window open?'; return; }
+    net = s;
+    $('block').textContent = 'Block ' + sv(s.block);
+    const age = Math.max(0, Math.round(Date.now() / 1000 - s.senaste));
+    $('state').textContent = s.block === 0 ? 'Getting ready. This takes a few minutes the first time.'
+      : age < 120 ? `The latest block came ${age} seconds ago.` : `No new block for ${Math.round(age / 60)} minutes. Still getting ready, or nobody is mining.`;
+    $('lage').textContent = s.lage || '';
+    $('saldo').textContent = sv(s.saldo) + ' ISKB'; $('projekt').textContent = sv(s.projekt, 0) + ' ISKB';
+    if (s.skapade) { $('skapadeRuta').hidden = false; $('skapade').textContent = sv(s.skapade, 0) + ' ISKB'; }
+    $('andra').textContent = s.andra; $('beloning').textContent = sv(s.beloning) + ' ISKB'; $('svarighet').textContent = sv(s.svarighet, 0);
+    $('rows').replaceChildren(...s.blocken.map(b => {
+      const tr = document.createElement('tr');
+      const who = b.minare.toLowerCase() === s.min.toLowerCase() ? 'You' : b.minare.slice(0, 8) + '…' + b.minare.slice(-4);
+      for (const t of [sv(b.nummer), new Date(b.tid * 1000).toLocaleTimeString('en-GB'), who, b.betalningar]) { const td = document.createElement('td'); td.textContent = t; tr.append(td); }
+      return tr;
+    }));
+  }
+  $('add').onclick = async () => {
+    if (!window.ethereum) { $('msg').textContent = 'MetaMask was not found. Open this page in the browser where you have MetaMask.'; return; }
+    if (!net) { $('msg').textContent = 'Wait until the network has started.'; return; }
+    $('msg').textContent = 'Waiting for MetaMask. Click the fox in your browser if nothing shows up.';
+    try {
+      await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [{
+        chainId: '0x' + net.chainId.toString(16), chainName: 'ISKBets Coin', rpcUrls: [net.rpc],
+        nativeCurrency: { name: 'ISKBets Coin', symbol: 'ISKB', decimals: 18 } }] });
+      $('msg').textContent = 'Done! Select ISKBets Coin in MetaMask.';
+    } catch (e) { $('msg').textContent = e.code === 4001 ? 'You cancelled in MetaMask.' : 'That did not work: ' + e.message; }
+  };
+  load(); setInterval(load, 5000);
+</script>
+</body>
+</html>
