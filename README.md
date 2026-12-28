@@ -24,8 +24,8 @@ The RPC serves wallets: balances, fees and plain transfers. It is not a full nod
 
 | | ISKB | |
 |---|---|---|
-| Project | 50,000,000 | Created in the first block, `0x1A58b66b0cBF19D76Cd0Ee2d4FaB41EF760f106D` |
-| Founder | 20,000,000 | Created in the first block, not locked, `0xfD6E72079750cdC0DF60C24b5b6Df885B364AB9F` |
+| Project | 50,000,000 | Created in the first block, not locked, `0x1A58b66b0cBF19D76Cd0Ee2d4FaB41EF760f106D` |
+| Founder | 20,000,000 | Created in the first block, `0xfD6E72079750cdC0DF60C24b5b6Df885B364AB9F`. Locked since 28 December 2026, see [Founder lock](#founder-lock) |
 | Block rewards | about 28,999,095 | Fixed schedule in `genesis.json` |
 | Uncle rewards | about 1,000,000 set aside | An estimate, see below |
 
@@ -53,6 +53,24 @@ What to know before you use it:
 - The owner can pause conversions, change the daily limit and replace the server's address. The owner cannot freeze, tax or take anyone's wISKB.
 - The contract has not been audited by a third party.
 
+## Founder lock
+
+The founder's 20,000,000 coins were converted to wISKB and locked in a contract on Base on 28 December 2026: a 1-year lockup, then 3-year linear vesting.
+
+| | |
+|---|---|
+| Contract | [`0x14b5c46d95BBB38816f7DDC61b2958aA571b02d5`](https://basescan.org/address/0x14b5c46d95BBB38816f7DDC61b2958aA571b02d5) |
+| Verified source | [Sourcify](https://repo.sourcify.dev/8453/0x14b5c46d95BBB38816f7DDC61b2958aA571b02d5) |
+| Nothing released before | 28 December 2027, 13:45 UTC |
+| After that | About 18,265 wISKB a day |
+| Everything released | 27 December 2030 |
+| Built with | OpenZeppelin `VestingWallet` 5.4, same compiler settings as wISKB |
+
+- Nobody can release the coins early or change the schedule. The founder can hand over the right to receive the released coins to another address.
+- Call `stillLocked` with the wISKB address to see how much is locked.
+- Only these 20,000,000 coins are locked. The project's coins and the coins the founder mines are not.
+- The lock has not been audited by a third party.
+
 ## What is in this repository
 
 | Folder | Contents |
@@ -61,6 +79,7 @@ What to know before you use it:
 | `miner/genesis.json` | The rules of the chain |
 | `miner/regler.mjs` | How the rules and the reward schedule were calculated |
 | `contract/WrappedISKB.sol` | The wISKB contract on Base |
+| `contract/FounderLock.sol` | The founder's lock on Base |
 | `website/iskb-kedja.ts` | How the website checks every block it receives: format, parent, difficulty, proof-of-work target and transaction root. Miners run the full check |
 | `website/iskb-explorer.ts`, `Explorer.tsx` | The block explorer |
 

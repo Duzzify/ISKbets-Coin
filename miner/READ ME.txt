@@ -25,7 +25,8 @@ or add a custom network:
 SUPPLY
    Max supply:  100,000,000 ISKB
    Project:      50,000,000  0x1A58b66b0cBF19D76Cd0Ee2d4FaB41EF760f106D
-   Founder:      20,000,000  0xfD6E72079750cdC0DF60C24b5b6Df885B364AB9F (unlocked)
+   Founder:      20,000,000  0xfD6E72079750cdC0DF60C24b5b6Df885B364AB9F (locked,
+                             released from Dec 2027 to Dec 2030)
    Mining:       30,000,000  about 1.93 ISKB per block, reduced by 16% every
                              2.4 million blocks. Includes a 1,000,000 reserve
                              for uncle blocks.
