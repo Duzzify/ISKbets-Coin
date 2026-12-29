@@ -1,10 +1,12 @@
 # ISKBets Coin (ISKB)
 
-A community coin for the ISKBets Discord server, on its own proof-of-work blockchain. Members get ISKB by mining or from the project. It has no market price today.
+A community coin for the ISKBets Discord server, on its own proof-of-work blockchain. Members get ISKB by mining or from the project. Wrapped ISKB trades in a small pool on Uniswap, see [Trading pool](#trading-pool).
 
 - Website and miner download: https://iskbets.com
 - Block explorer: https://iskbets.com/explorer
 - Treasury and supply figures: https://iskbets.com/treasury
+- Whitepaper: https://iskbets.com/whitepaper, full version as [PDF](whitepaper/ISKBets-Coin-Whitepaper-v1.0.pdf)
+- Community: [Discord](https://discord.com/invite/KNef2ZR7WP), [Telegram](https://t.me/iskbetscoin), [X](https://x.com/iskbetscoin), [Reddit](https://www.reddit.com/r/ISKbets/)
 
 ## Network
 
@@ -53,6 +55,18 @@ What to know before you use it:
 - The owner can pause conversions, change the daily limit and replace the server's address. The owner cannot freeze, tax or take anyone's wISKB.
 - The contract has not been audited by a third party.
 
+## Trading pool
+
+The project opened a wISKB/USDC pool on Uniswap v4 on Base on 28 December 2026.
+
+| | |
+|---|---|
+| Pool ID | [`0xd51f9bb19901cf2da9d0f55424d18f535ab806190d971b9629fadd2b50ea1f64`](https://app.uniswap.org/explore/pools/base/0xd51f9bb19901cf2da9d0f55424d18f535ab806190d971b9629fadd2b50ea1f64) |
+| Pool fee | 0.25% |
+| Deposited by the project | 500,000 wISKB and no USDC |
+
+Trading is thin. Sellers can only be paid from the USDC that buyers have added. The project holds the liquidity position and can withdraw it.
+
 ## Founder lock
 
 The founder's 20,000,000 coins were converted to wISKB and locked in a contract on Base on 28 December 2026: a 1-year lockup, then 3-year linear vesting.
@@ -80,6 +94,7 @@ The founder's 20,000,000 coins were converted to wISKB and locked in a contract 
 | `miner/regler.mjs` | How the rules and the reward schedule were calculated |
 | `contract/WrappedISKB.sol` | The wISKB contract on Base |
 | `contract/FounderLock.sol` | The founder's lock on Base |
+| `whitepaper/` | The whitepaper as a PDF, and the images on iskbets.com/whitepaper |
 | `website/iskb-kedja.ts` | How the website checks every block it receives: format, parent, difficulty, proof-of-work target and transaction root. Miners run the full check |
 | `website/iskb-explorer.ts`, `Explorer.tsx` | The block explorer |
 
