@@ -13,20 +13,31 @@ START MINING
 5. Keep the window open. Close it with Ctrl+C.
 
 
+YOUR GRAPHICS CARD
+A small window opens and mines with your graphics card. It uses Edge or Chrome,
+so no extra mining program is needed. Keep it open, you can minimize it.
+- It needs a graphics card with at least 2 GB of memory. The first start takes
+  a few minutes.
+- "Test calculation: Passed" means that the card has been checked and calculates
+  correctly. If the check fails, the processor mines instead.
+- Laptops get hot. Keep the charger in, or choose "Half speed" in the window.
+- No suitable graphics card? Then one processor core mines instead.
+- To turn it off, write "grafikkort": false in min-dator.json.
+
+
 ADD ISKBETS COIN TO METAMASK
-Use the button on https://iskbets.lovable.app
+Use the button on https://iskbets.com
 or add a custom network:
    Name:       ISKBets Coin
-   RPC URL:    https://iskbets.lovable.app/api/public/rpc
+   RPC URL:    https://iskbets.com/api/public/rpc
    Chain ID:   4752387
    Symbol:     ISKB
 
 
 SUPPLY
-   Max supply:  100,000,000 ISKB
+   Designed for: about 100,000,000 ISKB
    Project:      50,000,000  0x1A58b66b0cBF19D76Cd0Ee2d4FaB41EF760f106D
-   Founder:      20,000,000  0xfD6E72079750cdC0DF60C24b5b6Df885B364AB9F (locked,
-                             released from Dec 2027 to Dec 2030)
+   Founder:      20,000,000  0xfD6E72079750cdC0DF60C24b5b6Df885B364AB9F (locked, see the whitepaper)
    Mining:       30,000,000  about 1.93 ISKB per block, reduced by 16% every
                              2.4 million blocks. Includes a 1,000,000 reserve
                              for uncle blocks.

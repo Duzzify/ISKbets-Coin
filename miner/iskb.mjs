@@ -71,13 +71,14 @@ ISKBETS COIN (ISKB)
 
 ISKBets Coin is a peer-to-peer network. Your computer connects directly to other miners,
 who can see your IP address, and asks your router to open one port.
-Mining uses one processor core and about 3 GB of disk space.
+Mining uses your graphics card if it is good enough, otherwise one processor core.
+It needs about 3 GB of disk space.
 `);
   await ask('Type yes to continue: ', x => /^yes$/i.test(x), 'Type yes, or close this window if you changed your mind.');
   const miner = await ask('\nYour 0x address from MetaMask, where your mined coins will go: ', isAddress, 'That is not an address. It starts with 0x and is 42 characters long. NEVER paste your secret words here.');
   rl.close();
   mkdirSync(DATA, { recursive: true });
-  writeFileSync(CONFIG, JSON.stringify({ minaTill: miner, processorkarnor: 1, port: 40700 + Math.floor(Math.random() * 9000), andraDatorer: [] }, null, 2));
+  writeFileSync(CONFIG, JSON.stringify({ minaTill: miner, processorkarnor: 1, grafikkort: true, port: 40700 + Math.floor(Math.random() * 9000), andraDatorer: [] }, null, 2));
 }
 
 function nodeId() {
@@ -150,13 +151,67 @@ async function status(config) {
   };
 }
 
+// --- The graphics card. It runs in a small browser window (Edge or Chrome), so no extra mining program is needed. ---
+// The window asks for work here, and geth checks every solution before it becomes a block.
+const MAPP = dirname(fileURLToPath(import.meta.url)), GPUFILER = ['/arbetare.mjs', '/ethash.mjs', '/kod.mjs'];
+const gpu = { sedd: 0, fart: 0, kort: '', nej: '', start: 0, arbete: 0, extra: false, nr: 0, fonster: null };
+const gpuIgang = () => gpu.fart > 0 && Date.now() - gpu.sedd < 20_000;
+// The five minutes it gets to prepare count from its first piece of work, because a new computer downloads the chain first.
+const gpuVantar = () => Boolean(gpu.start) && !gpu.nej && !gpuIgang()
+  && (gpu.sedd ? Date.now() - gpu.sedd < 90_000 && (!gpu.arbete || Date.now() - gpu.arbete < 300_000 * PULS) : Date.now() - gpu.start < 90_000 * PULS);
+async function gpuArbete(q) {
+  if (q.get('v') && q.get('v') !== String(gpu.nr)) return { lage: 'This window is old. You can close it.' }; // a new one has taken over
+  gpu.sedd = Date.now(); gpu.fart = Math.max(0, Number(q.get('fart')) || 0); gpu.kort = String(q.get('kort') ?? '').replace(/[^\w .()-]/g, '').slice(0, 60); gpu.nej = String(q.get('nej') ?? '').replace(/[^\w .,'()-]/g, '').slice(0, 200);
+  if (/^(No graphics card was found|This browser cannot use)/.test(gpu.nej) && !gpu.extra) return omstart();
+  if (!minar) return { lage };
+  const [huvud, , mal, block] = await ipc('eth_getWork');
+  gpu.arbete ||= Date.now();
+  return { huvud, mal, block: Number(block) };
+}
+async function gpuLosning(req) {
+  if (req.method !== 'POST' || req.headers.origin !== `http://${req.headers.host}`) return { ok: false }; // only our own page
+  let t = '';
+  for await (const d of req) if ((t += d).length > 1000) return { ok: false };
+  const { nr, huvud, mix } = JSON.parse(t);
+  if (!/^0x[0-9a-f]{16}$/.test(nr) || !/^0x[0-9a-f]{64}$/.test(huvud) || !/^0x[0-9a-f]{64}$/.test(mix)) return { ok: false };
+  const ok = await ipc('eth_submitWork', nr, huvud, mix);
+  if (ok) console.log(`${kl()}  Your graphics card found a block!`);
+  return { ok };
+}
+// Edge and Chrome refuse some older graphics cards unless they are asked to try anyway. That shows a warning in the window, so it is only the second attempt.
+function omstart() {
+  gpu.extra = true; gpu.nej = ''; gpu.sedd = 0; gpu.start = Date.now();
+  const f = gpu.fonster;
+  if (f) { f.once('exit', () => setTimeout(() => closing || oppnaGpu(), 2000)); f.kill(); } else oppnaGpu();
+  return { lage: 'Trying another way to use the graphics card.' };
+}
+function oppnaGpu() {
+  const e = process.env, m = [e['ProgramFiles(x86)'], e.ProgramFiles, e.LOCALAPPDATA].filter(Boolean);
+  const vag = e.OPPAR_WEBB || [...m.map(x => join(x, 'Microsoft', 'Edge', 'Application', 'msedge.exe')), ...m.map(x => join(x, 'Google', 'Chrome', 'Application', 'chrome.exe'))].find(existsSync);
+  if (!vag) { gpu.nej = 'Edge or Chrome was not found.'; return; }
+  gpu.start = Date.now(); gpu.nr = Date.now();
+  // Its own profile, used only for this page. The switches pick the fast graphics card in laptops and keep the window working when it is minimized.
+  const p = spawn(vag, [`--app=http://localhost:${WEB}/gpu?v=${gpu.nr}`, `--user-data-dir=${join(DATA, 'webb')}`, '--window-size=480,560', '--no-first-run', '--no-default-browser-check', '--disable-sync', '--disable-extensions',
+    '--force-high-performance-gpu', '--use-webgpu-power-preference=default-high-performance', ...(gpu.extra ? ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist'] : []), '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows',
+    '--disable-renderer-backgrounding', '--disable-features=CalculateNativeWinOcclusion', ...(e.OPPAR_WEBBARG?.split(' ') ?? [])], { stdio: 'ignore' });
+  p.on('error', x => { gpu.nej = x.message; }); p.on('exit', () => { gpu.fonster = null; gpu.fart = 0; });
+  gpu.fonster = p;
+}
+
 function web(config) {
-  const page = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'sida.html'));
+  const page = readFileSync(join(MAPP, 'sida.html'));
   createServer(async (req, res) => {
     // Only this computer may ask, even if another website tries.
     if (![`localhost:${WEB}`, `127.0.0.1:${WEB}`].includes(req.headers.host)) return res.writeHead(403).end();
     if (req.url === '/') return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(page);
-    if (req.url !== '/status') return res.writeHead(404).end();
+    const [vag, fraga] = req.url.split('?');
+    if (vag === '/gpu') return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(readFileSync(join(MAPP, 'gpu.html')));
+    if (GPUFILER.includes(vag)) return res.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-store' }).end(readFileSync(join(MAPP, vag.slice(1))));
+    if (vag === '/arbete' || vag === '/losning') {
+      const json = x => res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(x));
+      try { return json(vag === '/arbete' ? await gpuArbete(new URLSearchParams(fraga)) : await gpuLosning(req)); } catch (e) { return json({ lage: 'Waiting for the miner.' }); }
+    }
+    if (vag !== '/status') return res.writeHead(404).end();
     let body;
     try { body = { ok: true, min: config.minaTill, chainId: regler.CHAIN_ID, rpc: URL_ || `http://localhost:${RPC}`, lage, ...(await status(config)) }; }
     catch { body = { ok: false }; }
@@ -204,16 +259,17 @@ child.on('exit', code => {
 });
 for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => {
   if (closing) return;
-  closing = true; console.log('\nShutting down, please wait a few seconds...'); child.kill('SIGINT');
+  closing = true; console.log('\nShutting down, please wait a few seconds...'); gpu.fonster?.kill(); child.kill('SIGINT');
 });
 
-let lage = 'Starting.';
+let lage = 'Starting.', minar = false;
 web(config);
 console.log(`\nISKBets Coin is running. Keep this window open, close it with Ctrl+C.
 Status page:  http://localhost:${WEB}
-Mining to:   ${config.minaTill} with ${threads} processor core${threads > 1 ? 's' : ''}
+Mining to:   ${config.minaTill}
 
-Preparing to mine. The first block usually takes 5-20 minutes.\n`);
+Preparing to mine. This takes a few minutes.\n`);
+if (config.grafikkort !== false) oppnaGpu();
 
 const kl = () => new Date().toLocaleTimeString('en-GB'), sleep = ms => new Promise(r => setTimeout(r, ms * PULS));
 const saga = t => { if (t !== lage) { lage = t; console.log(`${kl()}  ${t}`); } };
@@ -248,6 +304,7 @@ async function franBackup(pub, hojden) {
   // 3. Fetch and import the rest, a hundred blocks at a time.
   const fil = at('fran-sidan.rlp');
   for (let n = gemensam + 1; n <= pub.block; n += 100) {
+    lage = `Downloading the chain: block ${n.toLocaleString('en-US')} of ${pub.block.toLocaleString('en-US')}. Mining starts when it has caught up.`; // for the small window, not logged
     const { block } = await hamta(`block=${n}-${Math.min(pub.block, n + 99)}`);
     if (!block.length) throw new Error(`the website is missing block ${n}`);
     writeFileSync(fil, Buffer.concat(block.map(b => gunzipSync(Buffer.from(b.d, 'base64')))));
@@ -266,7 +323,7 @@ async function natet() { // finds the others and mines when it makes sense
   rapportera({ url: URL_, rpc: `http://127.0.0.1:${RPC}`, ipc, id: config.rapportId, nyckel: config.rapportNyckel, publicerad: sattPub, puls: PULS,
     logg: t => console.log(`${kl()}  ${t}`),
     adresser: { las: () => read(at('adresser.json')), spara: x => writeFileSync(at('adresser.json'), JSON.stringify(x)) } });
-  let lista = [], hojd = 0, nasta = 0, minar = false, kontakt = 0, senast = 0, bokfel = '', forraHojd = -1, stilla = 0, synkat = 0;
+  let lista = [], hojd = 0, nasta = 0, karnor = null, gpuText = '', kontakt = 0, senast = 0, bokfel = '', forraHojd = -1, stilla = 0, synkat = 0;
   for (;; await sleep(5000)) {
     let info, grannar, block, synkar;
     try {
@@ -309,9 +366,16 @@ async function natet() { // finds the others and mines when it makes sense
         continue;
       }
     }
-    if (ska !== minar) {
-      try { await (ska ? ipc('miner_start', threads) : ipc('miner_stop')); minar = ska; } catch (e) { console.log(`${kl()}  Mining: ${e.message}`); }
+    // The processor only mines when the graphics card doesn't. 0 = geth hands out work but the processor rests.
+    const vill = gpuIgang() || gpuVantar() ? 0 : threads;
+    if (ska !== minar || (ska && vill !== karnor)) {
+      try { await (ska ? ipc('miner_start', vill) : ipc('miner_stop')); minar = ska; karnor = vill; } catch (e) { console.log(`${kl()}  Mining: ${e.message}`); }
     }
+    const gt = config.grafikkort === false ? '' : gpuIgang() ? `Mining with the graphics card (${gpu.kort}).` : gpuVantar() ? 'Getting the graphics card ready. Keep the small window open.'
+      : gpu.nej ? `The graphics card can't be used: ${gpu.nej} Mining with ${threads} processor core${threads > 1 ? 's' : ''} instead.`
+      : Date.now() - gpu.sedd < 90_000 ? 'The graphics card needs more time to get ready. The processor mines meanwhile.'
+      : `The graphics card window is closed, so ${threads} processor core${threads > 1 ? 's mine' : ' mines'} instead. Start again to use the graphics card.`;
+    if (gt && gt !== gpuText) { gpuText = gt; console.log(`${kl()}  ${gt}`); }
     if (minar) saga(n ? `Mining together with ${n} other computer${n > 1 ? 's' : ''}.` : lista.length ? `Mining. ${lista.length} others are online but can't be reached directly.` : 'Mining. Nobody else is online right now.');
     else if (vantar) saga(vantar);
     else if (kontakt) saga('Connected. Downloading the chain before mining starts.');

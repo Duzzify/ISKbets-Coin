@@ -57,8 +57,8 @@ export function rapportera({ url, rpc, ipc, id, nyckel, logg, publicerad, adress
     adresser.spara(adr);
   }
 
-  // The backup: blocks are sent to the website, so the chain survives even when every computer is off.
-  let uppTill = null; // the highest block the website has from this chain
+  // Backupen: blocken skickas till sidan, så att kedjan finns kvar även när alla datorer är avstängda.
+  let uppTill = null; // högsta blocket som sidan har från den här kedjan
   async function nyaBlock(head) {
     if (uppTill === null || uppTill >= head) return [];
     const till = Math.min(head, uppTill + BLOCK_PER_ANROP), ut = [];
@@ -68,7 +68,7 @@ export function rapportera({ url, rpc, ipc, id, nyckel, logg, publicerad, adress
     }
     return ut;
   }
-  async function backupSvar(topp) { // where the website's copy ends, and whether it fits this chain
+  async function backupSvar(topp) { // var sidans backup slutar, och om den hänger ihop med den här kedjan
     if (!topp) { uppTill = -1; return; }
     const egen = await en('eth_getBlockByNumber', hex(topp.nummer), false).catch(() => null);
     uppTill = egen?.hash === topp.hash ? topp.nummer : Math.max(-1, Math.min(uppTill ?? topp.nummer, topp.nummer) - BLOCK_PER_ANROP);
@@ -116,7 +116,7 @@ export function rapportera({ url, rpc, ipc, id, nyckel, logg, publicerad, adress
         const [block, synkar] = await Promise.all([en('eth_blockNumber'), en('eth_syncing')]);
         const cp = Math.max(0, Math.floor((Number(block) - 2) / VAR) * VAR);
         const nyCp = roll && cp !== forraCp && !(synkar && Number(synkar.highestBlock) > Number(synkar.currentBlock));
-        const efter = roll && uppTill !== null && uppTill + BLOCK_PER_ANROP <= Number(block); // the copy is far behind
+        const efter = roll && uppTill !== null && uppTill + BLOCK_PER_ANROP <= Number(block); // backupen ligger långt efter
         const vila = (roll ? (efter ? 3_000 : ko.length ? 20_000 : 60_000) : 300_000) * puls;
         if (nyCp || Date.now() - sist > vila) {
           const skylt = nyCp ? await laget(hex(cp)) : null;

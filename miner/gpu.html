@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ISKBets miner</title><meta name="viewport" content="width=device-width">
+<link rel="icon" href="data:,"><style>
+*{box-sizing:border-box;margin:0}body{background:#2546b8;color:#fff;font:16px/1.5 "Segoe UI",system-ui,sans-serif;padding:26px;min-height:100vh}
+h1{font-size:22px;font-weight:800;letter-spacing:-.01em}.fart{font-size:64px;font-weight:850;line-height:1;margin-top:26px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.fart small{font-size:22px;font-weight:700;margin-left:8px;letter-spacing:0}
+#lage{margin-top:14px;min-height:48px}progress{width:100%;height:12px;accent-color:#ffd028;margin-top:6px}dl{margin-top:16px;border-top:1.5px solid rgba(255,255,255,.25)}dl div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1.5px solid rgba(255,255,255,.25)}dt{color:#d5dfff}dd{font-weight:700;text-align:right}
+.val{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}button{min-height:46px;border:1.5px solid rgba(255,255,255,.45);border-radius:9px;background:none;color:#fff;font:700 15px inherit;font-family:inherit;cursor:pointer}button[aria-pressed=true]{background:#ffd028;color:#0d1640;border-color:#050a24}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+p.not{margin-top:18px;color:#d5dfff;font-size:14px}[hidden]{display:none!important}</style></head><body>
+<h1>Mining with your graphics card</h1>
+<div class="fart"><span id="fart">0</span><small>MH/s</small></div>
+<p id="lage" aria-live="polite">Starting.</p><progress id="del" max="1" value="0" hidden></progress>
+<dl><div><dt>Graphics card</dt><dd id="kort">Looking for it</dd></div><div><dt>Blocks found since start</dt><dd id="funna">0</dd></div><div><dt>Test calculation</dt><dd id="prov">Not done yet</dd></div><div id="felrad" hidden><dt>Calculation errors</dt><dd id="fel">0</dd></div></dl>
+<div class="val"><button id="full" aria-pressed="true">Full speed</button><button id="halv" aria-pressed="false">Half speed</button></div>
+<p class="not">Keep this window open. You can minimize it. Laptops get hot: keep the charger in, or choose half speed.</p>
+<script type="module">
+const $ = i => document.getElementById(i), w = new Worker('/arbetare.mjs' + location.search, { type: 'module' });
+w.onmessage = ({ data: d }) => {
+  if (d.lage) { $('lage').textContent = d.lage; if (d.lage !== 'Mining.' && !('del' in d)) $('fart').textContent = '0'; }
+  if (d.slut) $('lage').textContent = d.lage + ' The processor mines instead. You can close this window.';
+  if ('del' in d) { $('del').hidden = d.del >= 1; $('del').value = d.del; }
+  if (d.fart) $('fart').textContent = (d.fart / 1e6).toFixed(d.fart < 1e7 ? 2 : 1);
+  if (d.kort) $('kort').textContent = d.kort;
+  if (d.provad) $('prov').textContent = 'Passed';
+  if (d.funna) $('funna').textContent = d.funna;
+  if (d.fel) { $('fel').textContent = d.fel; $('felrad').hidden = false; }
+};
+w.onerror = () => { $('lage').textContent = 'The graphics card part could not start. The processor mines instead.'; };
+const satt = h => { $('full').ariaPressed = String(!h); $('halv').ariaPressed = String(h); w.postMessage({ halv: h }); try { localStorage.setItem('halv', h ? '1' : ''); } catch {} };
+$('full').onclick = () => satt(false); $('halv').onclick = () => satt(true);
+try { if (localStorage.getItem('halv')) satt(true); } catch {}
+navigator.locks?.request('iskb', () => new Promise(() => {})); // the browser must not put this page to sleep
+</script></body></html>
