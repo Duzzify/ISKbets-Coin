@@ -6,7 +6,7 @@ A community coin for the ISKBets Discord server, on its own proof-of-work blockc
 - Block explorer: https://iskbets.com/explorer
 - Treasury and supply figures: https://iskbets.com/treasury
 - Whitepaper: https://iskbets.com/whitepaper, full version as [PDF](whitepaper/ISKBets-Coin-Whitepaper-v1.0.pdf)
-- Community: [Discord](https://discord.com/invite/KNef2ZR7WP), [Telegram](https://t.me/iskbetscoin), [X](https://x.com/iskbetscoin), [Reddit](https://www.reddit.com/r/ISKbets/)
+- Community: [Discord](https://discord.gg/dVukxGbTNp), [Telegram](https://t.me/iskbetscoin), [X](https://x.com/iskbetscoin), [Reddit](https://www.reddit.com/r/ISKbets/)
 
 ## Network
 
