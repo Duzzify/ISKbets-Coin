@@ -5,7 +5,7 @@ A community coin for the ISKBets Discord server, on its own proof-of-work blockc
 - Website and miner download: https://iskbets.com
 - Block explorer: https://iskbets.com/explorer
 - Treasury and supply figures: https://iskbets.com/treasury
-- Whitepaper: https://iskbets.com/whitepaper, full version as [PDF](whitepaper/ISKBets-Coin-Whitepaper-v1.0.pdf)
+- Whitepaper: https://iskbets.com/whitepaper, full version as [PDF](whitepaper/ISKBets-Coin-Whitepaper-v1.1.pdf)
 - Community: [Discord](https://discord.gg/dVukxGbTNp), [Telegram](https://t.me/iskbetscoin), [X](https://x.com/iskbetscoin), [Reddit](https://www.reddit.com/r/ISKbets/)
 
 ## Network
@@ -27,7 +27,7 @@ The RPC serves wallets: balances, fees and plain transfers. It is not a full nod
 | | ISKB | |
 |---|---|---|
 | Project | 50,000,000 | Created in the first block, not locked, `0x1A58b66b0cBF19D76Cd0Ee2d4FaB41EF760f106D` |
-| Founder | 20,000,000 | Created in the first block, `0xfD6E72079750cdC0DF60C24b5b6Df885B364AB9F`. Locked since 28 December 2026, see [Founder lock](#founder-lock) |
+| Team | 20,000,000 | Created in the first block, `0xfD6E72079750cdC0DF60C24b5b6Df885B364AB9F`. Locked since 28 December 2026, see [Team lock](#team-lock) |
 | Block rewards | about 28,999,095 | Fixed schedule in `genesis.json` |
 | Uncle rewards | about 1,000,000 set aside | An estimate, see below |
 
@@ -67,9 +67,9 @@ The project opened a wISKB/USDC pool on Uniswap v4 on Base on 28 December 2026.
 
 Trading is thin. Sellers can only be paid from the USDC that buyers have added. The project holds the liquidity position and can withdraw it.
 
-## Founder lock
+## Team lock
 
-The founder's 20,000,000 coins were converted to wISKB and locked in a contract on Base on 28 December 2026: a 1-year lockup, then 3-year linear vesting.
+The team's 20,000,000 coins were converted to wISKB and locked in a contract on Base on 28 December 2026: a 1-year lockup, then 3-year linear vesting.
 
 | | |
 |---|---|
@@ -80,9 +80,9 @@ The founder's 20,000,000 coins were converted to wISKB and locked in a contract 
 | Everything released | 27 December 2030 |
 | Built with | OpenZeppelin `VestingWallet` 5.4, same compiler settings as wISKB |
 
-- Nobody can release the coins early or change the schedule. The founder can hand over the right to receive the released coins to another address.
+- Nobody can release the coins early or change the schedule. The team can hand over the right to receive the released coins to another address.
 - Call `stillLocked` with the wISKB address to see how much is locked.
-- Only these 20,000,000 coins are locked. The project's coins and the coins the founder mines are not.
+- Only these 20,000,000 coins are locked. The project's coins and the coins the team mines are not.
 - The lock has not been audited by a third party.
 
 ## What is in this repository
@@ -93,7 +93,7 @@ The founder's 20,000,000 coins were converted to wISKB and locked in a contract 
 | `miner/genesis.json` | The rules of the chain |
 | `miner/regler.mjs` | How the rules and the reward schedule were calculated |
 | `contract/WrappedISKB.sol` | The wISKB contract on Base |
-| `contract/FounderLock.sol` | The founder's lock on Base |
+| `contract/FounderLock.sol` | The team's lock on Base |
 | `whitepaper/` | The whitepaper as a PDF, and the images on iskbets.com/whitepaper |
 | `website/iskb-kedja.ts` | How the website checks every block it receives: format, parent, difficulty, proof-of-work target and transaction root. Miners run the full check |
 | `website/iskb-explorer.ts`, `Explorer.tsx` | The block explorer |
